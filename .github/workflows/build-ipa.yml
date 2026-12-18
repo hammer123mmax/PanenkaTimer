@@ -1,0 +1,19 @@
+name: Build unsigned IPA
+on: [workflow_dispatch, push]
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: |
+          xcodebuild -project PanenkaTimer.xcodeproj -scheme PanenkaTimer -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/PanenkaTimer.app Payload/
+          zip -r PanenkaTimer.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: PanenkaTimer-ipa, path: PanenkaTimer.ipa }
+      - name: Publish IPA release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create panenka-v1 PanenkaTimer.ipa --title "Panenka Timer IPA" --notes "Unsigned IPA" || gh release upload panenka-v1 PanenkaTimer.ipa --clobber

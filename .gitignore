@@ -1,0 +1,9 @@
+# Xcode and build output
+build/
+DerivedData/
+*.ipa
+Payload/
+PanenkaTimer.xcodeproj/
+
+# macOS
+.DS_Store
